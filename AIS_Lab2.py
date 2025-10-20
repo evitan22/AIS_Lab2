@@ -8,9 +8,6 @@ from typing import List, Tuple, Optional
 
 Board = List[List[int]]
 
-# ================================================================
-#  Допоміжні функції Sudoku
-# ================================================================
 def is_valid(board: Board, row: int, col: int, val: int) -> bool:
     if val in board[row]:
         return False
@@ -23,14 +20,12 @@ def is_valid(board: Board, row: int, col: int, val: int) -> bool:
                 return False
     return True
 
-
 def find_empty(board: Board) -> Optional[Tuple[int, int]]:
     for r in range(9):
         for c in range(9):
             if board[r][c] == 0:
                 return r, c
     return None
-
 
 def count_conflicts(board: Board) -> int:
     conflicts = 0
@@ -50,22 +45,16 @@ def count_conflicts(board: Board) -> int:
             conflicts += len(vals) - len(set(vals))
     return conflicts
 
-
 def heuristic(board: Board) -> int:
     empty = sum(cell == 0 for row in board for cell in row)
     return empty + count_conflicts(board)
 
-
-# ================================================================
-#  DFS з поверненням
-# ================================================================
 @dataclass
 class SearchResult:
     solved: bool
     visited_count: int
     max_frontier: int
     elapsed_sec: float
-
 
 def dfs_sudoku(board: Board) -> SearchResult:
     t0 = time.perf_counter()
@@ -91,10 +80,6 @@ def dfs_sudoku(board: Board) -> SearchResult:
     solved = dfs()
     return SearchResult(solved, visited, max_front, time.perf_counter() - t0)
 
-
-# ================================================================
-#  A* пошук
-# ================================================================
 def expand_states(board: Board) -> List[Board]:
     pos = find_empty(board)
     if not pos:
@@ -108,10 +93,8 @@ def expand_states(board: Board) -> List[Board]:
             new_states.append(new_b)
     return new_states
 
-
 def is_complete(board: Board) -> bool:
     return all(all(cell != 0 for cell in row) for row in board) and count_conflicts(board) == 0
-
 
 def astar_sudoku(board: Board) -> SearchResult:
     t0 = time.perf_counter()
@@ -138,10 +121,6 @@ def astar_sudoku(board: Board) -> SearchResult:
 
     return SearchResult(False, visited, max_front, time.perf_counter() - t0)
 
-
-# ================================================================
-#  Генерація Sudoku
-# ================================================================
 def generate_puzzle(rnd: random.Random, filled: int = 25) -> Board:
     board = [[0 for _ in range(9)] for _ in range(9)]
     count = 0
@@ -152,10 +131,6 @@ def generate_puzzle(rnd: random.Random, filled: int = 25) -> Board:
             count += 1
     return board
 
-
-# ================================================================
-#  Експерименти
-# ================================================================
 def run_experiments(experiments: int = 20, seed: Optional[int] = None):
     rnd = random.Random(seed)
     results = []
@@ -178,7 +153,6 @@ def run_experiments(experiments: int = 20, seed: Optional[int] = None):
         })
     return results
 
-
 def print_table(results):
     header = "Exp | DFS time(s) | DFS visited | DFS maxQ | A* time(s) | A* visited | A* maxQ"
     print(header)
@@ -187,14 +161,12 @@ def print_table(results):
         print(f"{r['exp']:>3} | {r['dfs_time']:.4f}     | {r['dfs_visited']:>11} | "
               f"{r['dfs_maxQ']:>8} | {r['a_time']:.4f}     | {r['a_visited']:>10} | {r['a_maxQ']:>7}")
 
-
 def print_summary(results):
     import statistics as stats
     def avg(key): return stats.fmean(r[key] for r in results)
     print("\n=== СЕРЕДНІ ПОКАЗНИКИ ===")
     print(f"DFS: time={avg('dfs_time'):.4f}s, visited={avg('dfs_visited'):.1f}, maxQ={avg('dfs_maxQ'):.1f}")
     print(f"A*:  time={avg('a_time'):.4f}s, visited={avg('a_visited'):.1f}, maxQ={avg('a_maxQ'):.1f}")
-
 
 def try_plot(results):
     try:
@@ -224,7 +196,6 @@ def try_plot(results):
     plt.tight_layout()
     plt.show()
 
-
 def main():
     parser = argparse.ArgumentParser(description="KP2: Sudoku 9x9 — DFS vs A*")
     parser.add_argument("--experiments", type=int, default=20, help="Кількість експериментів")
@@ -239,7 +210,6 @@ def main():
 
     if not args.no_plot:
         try_plot(results)
-
 
 if __name__ == "__main__":
     main()
